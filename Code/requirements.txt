@@ -1,0 +1,69 @@
+# ════════════════════════════════════════════════════════════════════════
+# Trademark Monitor
+# Required third-party dependencies
+#
+# Python >= 3.11
+# Windows 10/11
+#
+# Installation:
+#   pip install -r requirements.txt
+#
+# Note: Standard libraries (sqlite3, threading, logging,
+#   pathlib, datetime, queue, os, sys, enum, dataclasses, weakref,
+#   json, copy, time, atexit) are not listed here — bundled with Python.
+# ════════════════════════════════════════════════════════════════════════
+
+
+# ── Graphical interface ─────────────────────────────────────────────────
+# ui/*.py + modules/notifier.py
+# QMainWindow, QDialog, QPushButton, QLineEdit, QLabel, QComboBox,
+# QScrollArea, QTableView, QRadioButton, QCheckBox, QSystemTrayIcon
+PyQt6>=6.7.0
+
+
+# ── Reading Excel files ────────────────────────────────────────────────
+# modules/excel_importer.py — pd.read_excel(), DataFrame.to_dict('records')
+pandas>=2.0.0
+
+# modules/excel_importer.py — engine='openpyxl' + openpyxl.load_workbook()
+# ⚠️ optional dependency for pandas — must be declared explicitly here!
+openpyxl>=3.1.0
+
+
+# ── Periodic scheduling ──────────────────────────────────────────────
+# modules/scheduler.py — BackgroundScheduler, IntervalTrigger
+# ⚠️ Upper bound is necessary: APScheduler 4.x has a completely different API!
+#    BackgroundScheduler does not exist in 4.x → scheduler.py will break!
+APScheduler>=3.10.0,<4.0.0
+
+
+# ── HTTP RPC server (LAN multi-user, role=server) ──────────────────────
+# server/rpc_app.py — FastAPI app, /rpc, /health
+# server/launcher.py — uvicorn daemon thread inside server-mode process
+fastapi>=0.110.0
+uvicorn[standard]>=0.30.0
+
+
+# ── HTTP RPC client (modules/api_client.py, role=client) ───────────────
+requests>=2.31.0
+
+
+# ── Error reporting (Patch 1, #23) ──────────────────────────────────────
+# utils/sentry_setup.py — optional Sentry integration for crash reporting.
+# Disabled by default — requires `error_reporting_enabled: true` and a
+# non-empty `sentry_dsn` in app_config.json to activate.
+sentry-sdk>=2.0.0
+
+
+# ── At-rest encryption (error.md #24) ──────────────────────────────────
+# utils/secret_store.py — Fernet (AES-128-CBC + HMAC-SHA256) fallback
+# for platforms without DPAPI (non-Windows, missing pywin32).
+# Strictly optional at runtime: the module checks availability and
+# falls through to DPAPI when on Windows, or to plaintext with a loud
+# WARNING otherwise. Installing this package enables machine-bound
+# token encryption on macOS / Linux / any Windows without pywin32.
+cryptography>=42.0.0
+
+
+# ── Build and distribution ──────────────────────────────────────────────
+# Build tools are in requirements-dev.txt (not needed at runtime).

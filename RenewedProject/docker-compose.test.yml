@@ -1,0 +1,71 @@
+# docker-compose.test.yml
+#
+# PostgreSQL 16 test harness for local development + CI.
+#
+# Phase 0 deliverable per `reports/roadmap/phases/phase_00_workspace_setup.md §5 Step 0.5`
+# + `decisions/baseline/A2_postgresql.md` line 11 (Docker image مقترح: postgres:16-alpine).
+#
+# Source-of-Truth:
+# - A2 line 11: `postgres:16-alpine` recommended image.
+# - A2 line 47: `pg_trgm` extension required for substring search (Arabic + English).
+# - A2 line 48: `pgcrypto` extension for UUID/cryptographic ops (إن لَزِمَ).
+# - `02_database/future/01_*.md §16.1 step 1`: "PostgreSQL test harness (CI + local)".
+#
+# Production deployment (per A2 line 12): server-local disk, NOT SMB share.
+# This compose file is for **TEST** environment only.
+#
+# Audit Fix W-01 (2026-05-08): the legacy top-level ``version:`` key is
+# obsolete in Docker Compose v2 — removing it silences the warning
+# «the attribute `version` is obsolete, it will be ignored».
+
+services:
+  postgres-test:
+    # D-12: postgres:16-alpine (per A2 line 11).
+    image: postgres:16-alpine
+
+    # Container name for easy reference in CI + local dev.
+    container_name: trademark_monitor_postgres_test
+
+    # Test environment credentials. Production uses SecretProvider per F14/F15 baselines.
+    # CI may override via env vars; .env file ignored from git per .gitignore.
+    environment:
+      POSTGRES_DB: trademark_test
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: testpass
+      # Locale: UTF-8 for Arabic + English (per A2 line 47).
+      LANG: en_US.UTF-8
+      POSTGRES_INITDB_ARGS: "--locale=C --encoding=UTF8"
+
+    # Port mapping: 5433 (host) → 5432 (container) to avoid conflicts with system PostgreSQL.
+    ports:
+      - "5433:5432"
+
+    # Mount init scripts to set up extensions at first start.
+    # `pg_trgm` + `pgcrypto` per A2 lines 45-48.
+    volumes:
+      - ./tests/_db_harness/init_extensions.sql:/docker-entrypoint-initdb.d/01_extensions.sql:ro
+      - postgres_test_data:/var/lib/postgresql/data
+
+    # Health check: ensure DB is ready before tests connect.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testuser -d trademark_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+    # Restart policy: never auto-restart in test env (let CI control lifecycle).
+    restart: "no"
+
+    # Enable WAL output for debugging (test only — production uses standard config).
+    command: >
+      postgres
+      -c log_statement=all
+      -c log_destination=stderr
+      -c logging_collector=off
+      -c max_connections=50
+      -c shared_buffers=128MB
+
+volumes:
+  postgres_test_data:
+    name: trademark_monitor_postgres_test_data

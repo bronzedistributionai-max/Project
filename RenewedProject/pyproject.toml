@@ -1,0 +1,544 @@
+# pyproject.toml
+#
+# Phase 0 deliverable per `reports/roadmap/phases/phase_00_workspace_setup.md §5 Step 0.1`.
+# Every pin + config option = citation in `reports/execution/phase_00/02_decisions_log.md`.
+#
+# Source-of-Truth: `reports/decisions/baseline/A1-J25` (25 baseline files) + `reports/decisions/manifest_closures/01-04` + `reports/decisions/user_overrides/01-02`.
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Build System
+# ═══════════════════════════════════════════════════════════════════════════
+# Source: D-02 — setuptools chosen (II-PH0-02 implementation detail).
+# setuptools >= 68 supports PEP 621 + modern src-layout.
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Project Metadata
+# ═══════════════════════════════════════════════════════════════════════════
+# Sources:
+#   - name: D-01 (trademark-monitor — product identity continuity).
+#   - version: D-09 (0.1.0 pre-MVP).
+#   - requires-python: A1 line 8 (Python 3.13).
+#   - description: project mission summary.
+#   - license: D-01 + E13 line 65 (PyQt6 GPL v3 → app GPL).
+
+[project]
+name = "trademark-monitor"
+version = "0.1.0"
+description = "Trademark case monitoring desktop application (rewrite-from-scratch RenewedProject)."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+license = { text = "GPL-3.0-or-later" }
+authors = [
+    { name = "RenewedProject Team" },
+]
+classifiers = [
+    "Development Status :: 1 - Planning",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: Microsoft :: Windows",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Topic :: Office/Business",
+]
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Production Dependencies
+# ═══════════════════════════════════════════════════════════════════════════
+# Each dependency = baseline file citation. Order matches baseline sequence.
+
+dependencies = [
+    # ── Storage + ORM (A3, A4, A5) ───────────────────────────────────────
+    # A3 line 8: psycopg[binary] >= 3.2, < 3.4
+    "psycopg[binary]>=3.2,<3.4",
+
+    # A4 line 8: SQLAlchemy 2.0.36+, < 2.1 (Core only — NO ORM)
+    # Includes [mypy] extras for type checking plugin (per A4 line 53).
+    "sqlalchemy[mypy]>=2.0.36,<2.1",
+
+    # A5 line 8: Alembic 1.14+, < 2.0
+    "alembic>=1.14,<2.0",
+
+    # ── Data Validation + Serialization (B6, B7) ─────────────────────────
+    # B6 line 8: Pydantic 2.9+ (NO v1 patterns)
+    "pydantic>=2.9,<3.0",
+
+    # B7 line 8: pydantic-settings 2.5+ (separated from pydantic core in v2)
+    "pydantic-settings>=2.5,<3.0",
+
+    # ── HTTP + Transport (C8, C9, C11) ───────────────────────────────────
+    # C8 line 8: FastAPI 0.110+ (Manifest §7.1 closure: manifest_closures/01)
+    "fastapi>=0.110,<1.0",
+
+    # C9 line 8: uvicorn[standard] 0.30+
+    "uvicorn[standard]>=0.30,<1.0",
+
+    # C11 line 8: httpx 0.27+ (sync + async unified API)
+    "httpx>=0.27,<1.0",
+
+    # NOTE: C10 (SSE) — Starlette pure via FastAPI. لا dependency منفصلة per C10 line 5.
+
+    # ── Scheduling (D12) ─────────────────────────────────────────────────
+    # D12 line 8: APScheduler 3.10+, < 4.0 (Manifest §7.1 closure: manifest_closures/02)
+    "APScheduler>=3.10,<4.0",
+
+    # ── UI (E13) ─────────────────────────────────────────────────────────
+    # E13 line 8: PyQt6 6.7+, < 7.0 (GPL v3 license per E13 line 65)
+    "PyQt6>=6.7,<7.0",
+
+    # ── Security + Secrets (F14, F15, F16) ───────────────────────────────
+    # F14 line 8: pywin32 306+ (Windows-only via sys_platform marker)
+    'pywin32>=306,<400; sys_platform == "win32"',
+
+    # F15 line 8: cryptography 42+ (Fernet, scrypt KDF, TLS, x509)
+    "cryptography>=42,<50",
+
+    # F16 line 8: sentry-sdk 2.0+ (Manifest §7.1 closure: manifest_closures/03)
+    "sentry-sdk>=2.0,<3.0",
+
+    # ── File Processing (G17) ────────────────────────────────────────────
+    # G17 line 8: openpyxl 3.1.5+ (Excel import/export — Excel epoch 1899-12-30)
+    "openpyxl>=3.1.5,<4.0",
+
+    # NOTE: H19 (single-instance lock) = `msvcrt` from stdlib — NO external dependency.
+    # Manifest §7.1 closure: manifest_closures/04.
+
+    # NOTE: G18 (pandas) = OPTIONAL — مُؤَجَّل per G18 line 5. لا يُضاف Phase 0.
+    # NOTE: J25 (psycopg_pool) = OPTIONAL — مُؤَجَّل per J25 line 5. SQLAlchemy default pool sufficient.
+]
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Optional Dependencies — Development
+# ═══════════════════════════════════════════════════════════════════════════
+# Source: D-10 — all dev tooling في `dev` extras.
+# Production install (لـ end-user) لا يَحتاج هذه.
+
+[project.optional-dependencies]
+dev = [
+    # ── Testing (I20, I21) ───────────────────────────────────────────────
+    # I20 line 8: pytest 8.3+
+    "pytest>=8.3,<9.0",
+
+    # I20 lines 28-34: recommended plugins
+    "pytest-asyncio>=0.23,<1.0",   # async tests (Communication SSE)
+    "pytest-cov>=5,<7",            # coverage reports
+    "pytest-mock>=3.14,<4",        # mocker fixture
+    "pytest-xdist>=3.6,<4",        # parallel test execution
+    "pytest-timeout>=2.3,<3",      # per-test timeout limits
+
+    # I21 line 8: Hypothesis 6.110+ (selective use)
+    "hypothesis>=6.110,<7.0",
+
+    # ── Linting + Formatting (I22) ───────────────────────────────────────
+    # I22 line 8: ruff 0.6+ (replaces Flake8 + isort + Black + pylint subset)
+    "ruff>=0.6,<1.0",
+
+    # ── Type Checking (I23) ──────────────────────────────────────────────
+    # I23 line 8: mypy 1.13+
+    "mypy>=1.13,<2.0",
+
+    # ── Pre-Commit (I24) ─────────────────────────────────────────────────
+    # I24 line 8: pre-commit 3.8+
+    "pre-commit>=3.8,<5.0",
+]
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Setuptools Configuration (src-layout)
+# ═══════════════════════════════════════════════════════════════════════════
+# Source: D-03 (src-layout) + D-04 (10 top-level packages).
+# Each package documented in `02_decisions_log.md D-04`.
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = [
+    "shared_primitives*",       # Cross-Cutting (per blueprint §5.6 line 672)
+    "file_safety*",             # Shared Foundation Horizontal (Manifest §4.6 + II-PH0-04)
+    "configuration*",           # Layer 06 (per Configuration §20.1)
+    "logging_diagnostics*",     # Layer 08 (per Logging §30.2 step 1 line 4420)
+    "database*",                # Layer 02 (per Database §16.1)
+    "business_logic*",          # Layer 03 (per BL §22.1 step 1 line 2185)
+    "services*",                # Layer 05 (per Services §28 step 1 line 4090)
+    "communication*",           # Layer 04 (per Communication §28 step 1 line 3931)
+    "ui*",                      # Layer 01 (per UI §28.2 step 1 line 4463)
+    "lifecycle*",               # Layer 07 (per Lifecycle §29.2 step 1 line 4039)
+]
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Ruff Configuration (Lint + Format)
+# ═══════════════════════════════════════════════════════════════════════════
+# Source: I22 lines 47-58 (verbatim config block) + D-15 (custom rules deferred).
+# Replaces: Flake8 + isort + Black + pylint subset (per I22 line 14).
+
+[tool.ruff]
+target-version = "py313"  # A1 line 8 + I22 line 48
+line-length = 100         # I22 line 49
+src = ["src"]             # D-03 src-layout
+extend-exclude = [
+    "Code",               # `policies/01_legacy_code_policy.md` Rule-1: read-only legacy
+    "build",
+    "dist",
+    ".venv",
+    "__pycache__",
+]
+
+[tool.ruff.lint]
+# I22 line 52: enabled rule sets.
+# Custom forbidden-pattern rules (D-15) = deferred to phase الـ relevant.
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # Pyflakes (unused imports, undefined names)
+    "I",      # isort (import sorting)
+    "B",      # flake8-bugbear (common bugs)
+    "UP",     # pyupgrade (Python 3.13 syntax)
+    "N",      # PEP8 naming conventions
+    "C90",    # mccabe complexity
+    "S",      # flake8-bandit (security)
+    "RUF",    # ruff-specific rules
+    "ASYNC",  # async-specific issues
+    "SIM",    # flake8-simplify
+    "TID",    # flake8-tidy-imports
+]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+# Tests can use assert + bypass some security rules.
+"tests/**/*.py" = [
+    "S101",   # assert allowed in tests
+    "S105",   # hardcoded passwords allowed in test fixtures
+    "S106",   # hardcoded passwords allowed in test fixtures
+    "S311",   # random.Random for deterministic test seeds is intentional
+    "N818",   # tests may define exception classes named without 'Error' suffix
+]
+# Cross-Cutting primitive package — see Phase 1 02_decisions_log.md for rationale:
+# - RUF022 (sorted __all__): grouped-by-sub-package order is intentional.
+# - N818: typed-error names like LambdaSubscriberRejected / OperationCancelledError
+#   come straight from Cross-Cutting Blueprint §8.3 / §13 — names cannot be changed.
+# - S101: defensive ``assert`` invariants in primitive bus / executor are fine
+#   (event_bus.py post-loop assertion; retry_executor.py terminal-state assertion).
+# - S105: enum value strings like 'token.rotated' / 'security.token.revoked' are
+#   event names per Blueprint §7.4 — not credentials.
+# - S311: ``random.Random`` for retry-jitter (per Architecture §11.4 + Blueprint §16)
+#   is non-cryptographic by design.
+# - C901: state-machine ``classify`` (16 categories + ~40-entry mapping) and the
+#   retry loop ``_run`` are inherently complex; further splitting would obscure
+#   the algorithm.
+"src/shared_primitives/**/*.py" = [
+    "RUF022",
+    "N818",
+    "S101",
+    "S105",
+    "S311",
+    "C901",
+]
+# Configuration & Identity layer — see Phase 2 02_decisions_log.md D-28:
+# - RUF022 (sorted __all__): grouped-by-sub-package order is intentional.
+# - N818: typed-error names like MissingAuditContextError / SecretCorruptedError
+#   come straight from Configuration Blueprint §8a + §13 — names cannot change.
+# - S105: hardcoded "passwords" are setting key names like 'database.password'
+#   / 'auth.bearer_token' / 'pairing.invite_token' (Registry keys per Blueprint
+#   §7.1 — NOT credentials).
+# - SIM105: ``try/except OSError: pass`` for tmp-file cleanup is intentional;
+#   contextlib.suppress would obscure the cleanup-best-effort intent.
+# - E501: long lines in error messages + multi-line Pydantic Field descriptions.
+"src/configuration/**/*.py" = [
+    "RUF022",
+    "N818",
+    "S105",
+    "SIM105",
+    "E501",
+]
+# Configuration tests:
+# - B017 (assert-raises Exception): some Pydantic ValidationError tests catch
+#   the broad ``Exception`` to allow either ValidationError or AttributeError
+#   for frozen-model mutation attempts (Pydantic version-dependent).
+"tests/unit/configuration/**/*.py" = [
+    "B017",
+    "RUF022",
+]
+# Logging & Diagnostics layer — see Phase 3 02_decisions_log.md D-13:
+# - RUF022 (sorted __all__): grouped-by-sub-package order is intentional.
+# - N818: typed-error names like LoggingSetupError / RedactorError /
+#   MarkerRegistryError come straight from Logging Blueprint §6 + §13 + §27 —
+#   names cannot change.
+# - S101: defensive ``assert isinstance(..., DiagnosticCollector)`` Protocol
+#   checks at import time (observers/dr_observer.py line ~61).
+# - S105: hardcoded "passwords" are event-name string LITERALS like
+#   'audit_log.failure' / 'security.token.rotated' — they are CLOSED-LIST event
+#   names from Phase 1 EventNames + redaction REPLACEMENT strings like
+#   '<redacted>' (NOT credentials).
+# - S110 / SIM105: ``try/except ...: pass`` in observer + sink error swallowing
+#   IS the intent — fault isolation between observer and metric / log / sentry
+#   means a failing dependency must NOT prevent the next sink/observer from running.
+# - E501: long lines in MarkerRegistry entries + Pydantic Field descriptions
+#   + redaction regex patterns.
+# - C901: SentryAdapter.start() 10-state machine and ReliabilityObserver
+#   ``handle()`` (10-event branch dispatcher) are inherently complex; further
+#   splitting would obscure the algorithm.
+# - PLC0415: lazy ``import sentry_sdk`` (per F16 lazy init) and lazy
+#   ``import ctypes`` (Windows-only MessageBoxW) are intentional inside
+#   functions — top-level import would defeat the purpose.
+# - SIM103: ``return False / return True`` separated lines are clearer than
+#   double-negation in DSN parsing + rotation policy.
+# - SIM117: nested ``with`` blocks for lock + handle are intentional ordering.
+# - BLE001: broad ``except Exception`` is the correct fault-isolation contract
+#   for observer / sink fault isolation.
+# - DTZ005 / DTZ011: rotation timestamps + per-day rotation use local time
+#   intentionally (operator timezone matches expectations for rotation marker).
+# - PLC0414: re-export pattern is allowed in __init__.py.
+"src/logging_diagnostics/**/*.py" = [
+    "RUF022",
+    "N818",
+    "S101",
+    "S105",
+    "S110",
+    "SIM103",
+    "SIM105",
+    "SIM117",
+    "BLE001",
+    "DTZ005",
+    "DTZ011",
+    "E501",
+    "C901",
+    "PLC0415",
+    "PLC0414",
+]
+# Database layer — see Phase 4 02_decisions_log.md D-14:
+# - RUF022 (sorted __all__): grouped-by-sub-package order intentional.
+# - N818: typed-error names like OptimisticLockError / MissingAuditContextError /
+#   MetadataConflictError come straight from Database Blueprint §7 + §14 — names
+#   cannot change.
+# - S101: defensive ``assert isinstance(payload, AuditPayload)`` post-decode + RETURNING
+#   row presence assertions in repository writes.
+# - S105: hardcoded "passwords" are SQL identifier strings (column names, table
+#   names) + canonical event-name string LITERALS like 'audit_log.failure' /
+#   'change_log.invariant_violation' (closed-list event names per Phase 1).
+# - S110 / SIM105: try/except + pass in audit/event-publish paths IS the
+#   intent — fault isolation between Database and EventPublisher.
+# - SIM117: nested ``with`` blocks for engine.begin() + lock are idiomatic.
+# - BLE001: broad ``except Exception`` is correct in audit-publish fault isolation.
+# - DTZ005 / DTZ011: timestamps in audit rows + tombstones use timezone.utc; some
+#   DDL helpers + retention math use date.today() for partition boundary calculation.
+# - E501: long lines in DDL constraint definitions + Pydantic Field descriptions.
+# - C901: state machines (TransactionContext) + multi-method repository classes
+#   are inherently complex.
+# - PLC0415: lazy imports of `sqlalchemy.text` / `psycopg` / `urllib.parse` /
+#   `from datetime import timedelta` inside engine builder + repository methods
+#   are intentional (avoid top-level circular imports + speed up cold imports).
+"src/database/**/*.py" = [
+    "RUF022",
+    "N818",
+    "S101",
+    "S105",
+    "S110",
+    "SIM105",
+    "SIM117",
+    "BLE001",
+    "DTZ005",
+    "DTZ011",
+    "E501",
+    "C901",
+    "PLC0415",
+]
+# Database tests — same allowances as core + assert-raises broad.
+"tests/unit/database/**/*.py" = [
+    "B017",
+    "RUF022",
+    "S101",
+    "S105",
+    "S108",
+]
+# Logging tests — same allowances as core + assert-raises broad.
+"tests/unit/logging_diagnostics/**/*.py" = [
+    "B017",
+    "RUF022",
+    "S108",
+    "S105",
+]
+# Business Logic per-file-ignores — see Phase 5 02_decisions_log.md D-06.
+# - C901: ``parse_date`` + ``_try_named_month`` are decision-table-driven
+#   per Blueprint §8.4 (13 format groups). Splitting them into smaller
+#   functions would add indirection without reducing actual complexity.
+# - S110: defensive ``try``/``except``/``pass`` in Pandas duck-type
+#   probing inside ``parse_date`` (per Blueprint §8.10 — public API
+#   never raises on parse failure).
+# - RUF003: NBSP characters appear intentionally in date-parsing
+#   docstrings + tests (the parser MUST handle NBSP per Blueprint §8.4
+#   group 13).
+"src/business_logic/**/*.py" = [
+    "C901",
+    "S110",
+    "RUF003",
+    "PLR0911",  # too-many-return-statements — parse_date intentionally
+                # returns early per format group per Blueprint §8.4.
+    "PLR0912",  # too-many-branches — same justification.
+    "E501",     # long lines in markdown tables inside docstrings (per
+                # Blueprint §14.0 + §14.6 — boundary tables are
+                # canonical and can't be wrapped without losing
+                # meaning).
+]
+# Business Logic tests — assert + RUF003 (NBSP test fixtures) +
+# private-name access (we test the ``_clamp_thresholds`` helper directly).
+"tests/unit/business_logic/**/*.py" = [
+    "S101",
+    "RUF003",
+    "SLF001",  # private-member access — testing _clamp_thresholds is intended.
+    "RUF002",  # ambiguous unicode in docstrings (Arabic content in tests).
+    "RUF001",  # ambiguous unicode in identifiers (none — but Arabic strings).
+    "PLR2004",  # magic-value comparison — explicit numeric assertions are clearer.
+]
+# Services & Jobs per-file-ignores — see Phase 6 02_decisions_log.md.
+# - BLE001 / S110: best-effort event publish + audit write blocks per
+#   Architecture §6.3 (history/event best-effort) + Cross-Cutting §7.5
+#   (post-commit event delivery failure does NOT fail business state).
+#   Phase 9 wiring will route these through diagnostic logging.
+# - C901 / PLR0912 / PLR0915: orchestration services have multi-step
+#   pipelines (e.g. NotificationCycleService 5-step F-025 evaluation,
+#   ImportApplicationService Stage 2 row processing). Splitting reduces
+#   readability without reducing actual complexity.
+"src/services/**/*.py" = [
+    "BLE001",
+    "S110",
+    "SIM105",  # try/except/pass for best-effort event publish — see BLE001 rationale.
+    "C901",
+    "PLR0911",
+    "PLR0912",
+    "PLR0915",
+]
+# Services tests — assert + private-name access + magic values.
+"tests/unit/services/**/*.py" = [
+    "S101",
+    "SLF001",
+    "PLR2004",
+]
+
+[tool.ruff.format]
+# I22 line 57: Black-compatible.
+quote-style = "single"
+indent-style = "space"
+docstring-code-format = true
+
+# ═══════════════════════════════════════════════════════════════════════════
+# mypy Configuration (Type Checking)
+# ═══════════════════════════════════════════════════════════════════════════
+# Source: I23 lines 44-59 (verbatim config block).
+# Strict على core packages: shared_primitives, configuration, database.
+
+[tool.mypy]
+python_version = "3.13"     # A1 line 8 + I23 line 46
+strict = false              # I23 line 47 — relaxed default
+plugins = [
+    "pydantic.mypy",                      # B6 line 14 — pydantic mypy plugin built-in
+    "sqlalchemy.ext.mypy.plugin",         # A4 line 54 — SQLAlchemy mypy plugin via [mypy] extras
+]
+mypy_path = "src"
+files = ["src", "tests"]
+exclude = [
+    "Code/.*",              # `policies/01_legacy_code_policy.md` Rule-1: read-only legacy
+    "build/.*",
+    "dist/.*",
+]
+
+# Strict على core packages (I23 lines 50-54).
+[[tool.mypy.overrides]]
+module = [
+    "shared_primitives.*",
+]
+strict = true
+disallow_any_explicit = true
+
+# Database strict typing — see Phase 4 02_decisions_log.md D-15.
+# Explicit ``Any`` IS allowed in `database/*` because:
+# - SQLAlchemy 2.0 ``Connection.execute(...)`` returns ``Result[Any]`` until
+#   ``.scalar_one()`` / ``.first()`` is called.
+# - JSONB columns (``cases.user_fields``, ``column_meta.validation_rules``,
+#   ``history_log.payload``) round-trip as ``dict[str, Any]``.
+# - DTO field defaults + Pydantic ``Field(...)`` accept arbitrary user data.
+# - Engine factory callables in tests need ``Callable[..., Any]`` flexibility.
+# Other strict rules still apply (no untyped def, warn unused ignores, etc.).
+[[tool.mypy.overrides]]
+module = ["database.*"]
+strict = true
+disallow_any_explicit = false
+warn_unused_ignores = true
+
+# Configuration & Identity strict typing — see Phase 2 02_decisions_log.md D-28.
+# Explicit ``Any`` IS allowed in `configuration/*` because:
+# - Pydantic ``Field(...)`` defaults + ``current_value`` for UI surface accept arbitrary values.
+# - Registry validators accept arbitrary candidate values + migrations operate
+#   on JSON-deserialized ``dict[str, Any]``.
+# - ``SettingDefinition.default`` carries any Python type per Blueprint §5.1.
+# Other strict rules still apply (no untyped def, warn unused ignores, etc.).
+[[tool.mypy.overrides]]
+module = ["configuration.*"]
+strict = true
+disallow_any_explicit = false
+warn_unused_ignores = true
+
+# Logging & Diagnostics strict typing — see Phase 3 02_decisions_log.md D-14.
+# Explicit ``Any`` IS allowed in `logging_diagnostics/*` because:
+# - ``LogRecord.payload`` and ``LogRecord.extra`` are ``dict[str, Any]`` by design
+#   (carry arbitrary structured payloads scrubbed by the Redactor).
+# - ``MetricRegistry.snapshot`` and ``OpenMetricsRenderer`` returns / processes
+#   ``dict[str, Any]``.
+# - ``CollectorResult.data`` and ``HealthCheckResult.data`` carry arbitrary
+#   structured probe outputs.
+# - ``EventEnvelope.payload`` is ``Mapping[str, object]``; observers convert via
+#   ``dataclasses.asdict`` which produces ``dict[str, Any]``.
+# - ``sentry_sdk`` has no built-in stubs; the lazy import is typed ``Any`` and
+#   adapter forwards to it via attribute access.
+# Other strict rules still apply (no untyped def, warn unused ignores, etc.).
+[[tool.mypy.overrides]]
+module = ["logging_diagnostics.*"]
+strict = true
+disallow_any_explicit = false
+warn_unused_ignores = true
+
+# Business Logic strict typing — see Phase 5 02_decisions_log.md D-03.
+# Explicit ``Any`` IS allowed in `business_logic/*` because:
+# - ``ImportRowInput.row_data: Mapping[str, Any]`` — incoming Excel row values are mixed-type
+#   (str, int, float, datetime, NaT, None) by the time they reach BL.
+# - ``DomainValidationError.context: Mapping[str, Any]`` — i18n interpolation context payloads
+#   carry arbitrary serializable values (per BL Blueprint §15.6).
+# - ``ImportValidationResult.normalized_row: Mapping[str, Any] | None`` — post-normalization
+#   structure mirrors row_data.
+# - ``StatusValidationInput.status_data: Mapping[str, Any]`` — generic field carrier.
+# Other strict rules still apply (no untyped def, warn unused ignores, etc.).
+[[tool.mypy.overrides]]
+module = ["business_logic.*"]
+strict = true
+disallow_any_explicit = false
+warn_unused_ignores = true
+
+# Relaxed على tests (I23 lines 56-58).
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+ignore_errors = false
+
+# ═══════════════════════════════════════════════════════════════════════════
+# pytest Configuration
+# ═══════════════════════════════════════════════════════════════════════════
+# Source: I20 lines 39-48 (verbatim config block).
+
+[tool.pytest.ini_options]
+minversion = "8.0"          # I20 line 40
+testpaths = ["tests"]       # I20 line 41
+addopts = "-ra --strict-markers --strict-config"   # I20 line 42
+asyncio_mode = "strict"     # I20 line 43 — pytest-asyncio strict mode
+markers = [                  # I20 lines 44-47
+    "integration: integration tests (require running services)",
+    "slow: slow tests (>1s)",
+]
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Hypothesis Configuration
+# ═══════════════════════════════════════════════════════════════════════════
+# Source: I21 lines 49-52 (verbatim config block).
+# NOTE: hypothesis config in pyproject.toml is read by pytest-hypothesis integration.
+# Strategies location: tests/_strategies/ (per I21 line 14).
+
+# Note: Hypothesis settings primarily configured via @settings decorator in test code.
+# pyproject.toml-level config requires `hypothesis-pytest` plugin behavior.
+# Default settings applied via tests/_strategies/__init__.py registration.

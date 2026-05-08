@@ -1,0 +1,11 @@
+# ════════════════════════════════════════════════════════════════════════
+# Trademark Monitor — Development / Build Dependencies
+#
+# Installation:
+#   pip install -r requirements-dev.txt
+# ════════════════════════════════════════════════════════════════════════
+
+# ── Build tool ────────────────────────────────────────────────────────
+# build.bat — pyinstaller --onefile --noconsole main.py
+# Not imported in code — build tool used to produce .exe
+pyinstaller>=6.0.0

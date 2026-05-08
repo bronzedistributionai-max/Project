@@ -1,0 +1,92 @@
+# .gitignore
+#
+# Phase 0 deliverable per `reports/roadmap/phases/phase_00_workspace_setup.md §5 Step 0.2`.
+# Standard Python ignores + project-specific patterns.
+
+# ── Python ───────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# ── Distribution / Packaging ─────────────────────────────────────────────
+build/
+dist/
+*.egg-info/
+*.egg
+wheels/
+.installed.cfg
+
+# ── Virtual Environments ─────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# ── Test + Coverage ──────────────────────────────────────────────────────
+# Source: I20 (pytest) + pytest-cov plugin
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+.hypothesis/
+
+# ── Type Checking ────────────────────────────────────────────────────────
+# Source: I23 (mypy) cache
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# ── Linting (ruff) ───────────────────────────────────────────────────────
+# Source: I22 (ruff) cache
+.ruff_cache/
+
+# ── IDE ──────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ── OS-specific ──────────────────────────────────────────────────────────
+Thumbs.db
+desktop.ini
+
+# ── Project-specific runtime files ───────────────────────────────────────
+# Source: F14 (pywin32) + H19 (msvcrt) + Logging blueprint runtime paths.
+# These are populated at runtime; never committed.
+*.lock
+*.signal
+logs/
+*.log
+
+# ── Local environment + secrets ──────────────────────────────────────────
+# Source: B7 (pydantic-settings) reads .env files; never commit secrets.
+.env
+.env.local
+.env.*.local
+secrets.json
+*.pem
+*.key
+
+# ── Database backups + dumps ─────────────────────────────────────────────
+# Source: A2 (PostgreSQL) backup files should never be committed.
+*.dump
+*.bak
+*.sql.gz
+backup/
+backups/
+
+# ── PyInstaller artifacts (legacy from Code/) ────────────────────────────
+# Per Code/ legacy: build artifacts. لا نَلتَزِم بها في الـ rewrite.
+*.manifest
+*.spec
+
+# ── Legacy Code/ folder NOT ignored (kept as read-only reference) ────────
+# Source: `policies/01_legacy_code_policy.md` Rule-1.
+# `Code/` يَبقى read-only في الـ repo. لا git rules تَخصُّه هنا.
+# Lifecycle rule (per `policies/01_legacy_code_policy.md`): no Edit / no Write.

@@ -1,0 +1,49 @@
+# .pre-commit-config.yaml
+#
+# Phase 0 deliverable per `reports/roadmap/phases/phase_00_workspace_setup.md §5 Step 0.3`.
+# Source: `decisions/baseline/I24_pre_commit.md` lines 54-77 (verbatim config block).
+#
+# Phase 0 = essential hooks ONLY. AST guards (per I24 lines 41-50) deferred to Phase 1+.
+#
+# RULE (I24 line 14): NEVER `git commit --no-verify` بدون توثيق صَريح.
+
+default_install_hook_types: [pre-commit, commit-msg]
+fail_fast: false
+
+repos:
+  # ── Ruff: lint + format (I22 + I24 lines 58-62) ──────────────────────────
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.0   # I24 line 59
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format
+
+  # ── mypy: type checking (I23 + I24 lines 63-67) ──────────────────────────
+  # Strict mode on core packages only (per I23 lines 50-54).
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.13.0  # I24 line 64
+    hooks:
+      - id: mypy
+        # I24 line 67: limit to core packages on pre-commit (full mypy in CI).
+        files: ^src/(shared_primitives|configuration|database)/
+        additional_dependencies:
+          # Plugins required for mypy to typecheck baseline-pinned packages.
+          - "pydantic>=2.9,<3.0"          # B6 — pydantic.mypy plugin
+          - "sqlalchemy[mypy]>=2.0.36,<2.1"  # A4 — sqlalchemy mypy plugin
+
+  # ── Standard Hooks (I24 lines 68-77) ────────────────────────────────────
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0   # I24 line 69
+    hooks:
+      - id: check-yaml                 # I24 line 71 — YAML validation
+      - id: check-added-large-files    # I24 line 72 — منع accidental large files
+        args: ['--maxkb=500']
+      - id: check-merge-conflict       # I24 line 73 — leftover conflict markers
+      - id: detect-private-key         # I24 line 74 — accidental key leaks
+      - id: end-of-file-fixer          # I24 line 75 — newline at EOF
+      - id: trailing-whitespace        # I24 line 76 — clean whitespace
+      - id: check-toml                 # extra: validate pyproject.toml
+      - id: check-json                 # extra: validate JSON files
+      - id: mixed-line-ending          # extra: enforce LF line endings
+        args: ['--fix=lf']

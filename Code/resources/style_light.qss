@@ -1,0 +1,347 @@
+/*
+ * Trademark Monitor — Light Theme (PyQt6)
+ * ═══════════════════════════════════════
+ * Light-mode counterpart of style_dark.qss.
+ * Color palette: white/grey backgrounds, dark text, same accent colors.
+ */
+
+/* ── Global ─────────────────────────────────────────────── */
+QMainWindow, QDialog {
+    background-color: #F5F5F5;
+    color: #212121;
+    font-family: 'Segoe UI';
+    font-size: 12pt;
+}
+
+QWidget {
+    color: #212121;
+}
+
+/* ── QPushButton (base) ─────────────────────────────────── */
+QPushButton {
+    background-color: #0077B6;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 4px;
+    min-height: 36px;
+    padding: 4px 16px;
+    font: bold 12pt 'Segoe UI';
+}
+QPushButton:hover {
+    background-color: #005f8a;
+}
+QPushButton:pressed {
+    background-color: #004a6e;
+}
+QPushButton:disabled {
+    background-color: #BDBDBD;
+    color: #757575;
+}
+
+/* ── Button variants (use with setProperty('class', 'xxx')) ── */
+QPushButton[class="success"] {
+    background-color: #2E7D32;
+}
+QPushButton[class="success"]:hover {
+    background-color: #1B5E20;
+}
+
+QPushButton[class="danger"] {
+    background-color: #C62828;
+}
+QPushButton[class="danger"]:hover {
+    background-color: #8E0000;
+}
+
+QPushButton[class="warning"] {
+    background-color: #E65100;
+}
+QPushButton[class="warning"]:hover {
+    background-color: #BF360C;
+}
+
+QPushButton[class="secondary"] {
+    background-color: #78909C;
+    color: #FFFFFF;
+}
+QPushButton[class="secondary"]:hover {
+    background-color: #607D8B;
+}
+
+QPushButton[class="ghost"] {
+    background-color: transparent;
+    color: #212121;
+}
+QPushButton[class="ghost"]:hover {
+    background-color: #E0E0E0;
+}
+
+/* ── QLineEdit (replaces CTkEntry) ──────────────────────── */
+QLineEdit {
+    background-color: #FFFFFF;
+    color: #212121;
+    border: 1px solid #BDBDBD;
+    border-radius: 3px;
+    min-height: 36px;
+    padding: 4px 8px;
+    font: 12pt 'Segoe UI';
+}
+QLineEdit:focus {
+    border-color: #0077B6;
+}
+QLineEdit:disabled {
+    background-color: #EEEEEE;
+    color: #9E9E9E;
+}
+
+/* ── QTextEdit (replaces CTkTextbox) ────────────────────── */
+QTextEdit {
+    background-color: #FFFFFF;
+    color: #212121;
+    border: 1px solid #BDBDBD;
+    border-radius: 3px;
+    padding: 4px 8px;
+    font: 12pt 'Segoe UI';
+}
+QTextEdit:focus {
+    border-color: #0077B6;
+}
+
+/* ── QComboBox (replaces CTkOptionMenu) ─────────────────── */
+QComboBox {
+    background-color: #FFFFFF;
+    color: #212121;
+    border: 1px solid #BDBDBD;
+    border-radius: 3px;
+    min-height: 36px;
+    padding: 4px 8px;
+    font: 12pt 'Segoe UI';
+}
+QComboBox:hover {
+    border-color: #0077B6;
+}
+QComboBox::drop-down {
+    border: none;
+    width: 24px;
+}
+QComboBox QAbstractItemView {
+    background-color: #FFFFFF;
+    color: #212121;
+    border: 1px solid #BDBDBD;
+    selection-background-color: #0077B6;
+    selection-color: #FFFFFF;
+}
+
+/* ── QCheckBox / QRadioButton ───────────────────────────── */
+QCheckBox, QRadioButton {
+    color: #212121;
+    font: 12pt 'Segoe UI';
+    spacing: 8px;
+}
+QCheckBox::indicator, QRadioButton::indicator {
+    width: 18px;
+    height: 18px;
+}
+QCheckBox::indicator:unchecked, QRadioButton::indicator:unchecked {
+    border: 2px solid #BDBDBD;
+    background-color: #FFFFFF;
+    border-radius: 3px;
+}
+QRadioButton::indicator:unchecked {
+    border-radius: 9px;
+}
+QCheckBox::indicator:checked {
+    background-color: #0077B6;
+    border: 2px solid #0077B6;
+    border-radius: 3px;
+}
+QRadioButton::indicator:checked {
+    background-color: #0077B6;
+    border: 2px solid #0077B6;
+    border-radius: 9px;
+}
+
+/* ── QProgressBar ───────────────────────────────────────── */
+QProgressBar {
+    background-color: #E0E0E0;
+    border: 1px solid #BDBDBD;
+    border-radius: 3px;
+    min-height: 20px;
+    text-align: center;
+    color: #212121;
+    font: 10pt 'Segoe UI';
+}
+QProgressBar::chunk {
+    background-color: #0077B6;
+    border-radius: 2px;
+}
+
+/* ── QLabel ─────────────────────────────────────────────── */
+QLabel {
+    color: #212121;
+    font: 12pt 'Segoe UI';
+}
+QLabel[class="title"] {
+    font: bold 18pt 'Segoe UI';
+}
+QLabel[class="subtitle"] {
+    font: bold 15pt 'Segoe UI';
+}
+QLabel[class="section"] {
+    font: bold 13pt 'Segoe UI';
+    color: #0077B6;
+}
+QLabel[class="caption"] {
+    font: 10pt 'Segoe UI';
+    color: #757575;
+}
+QLabel[class="muted"] {
+    color: #9E9E9E;
+}
+
+/* ── QFrame (replaces CTkFrame / card) ──────────────────── */
+QFrame[class="card"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E0E0E0;
+    border-radius: 4px;
+}
+
+/* ── QScrollArea (replaces CTkScrollableFrame) ──────────── */
+QScrollArea {
+    background-color: transparent;
+    border: none;
+}
+QScrollBar:vertical {
+    background-color: #EEEEEE;
+    width: 10px;
+    border-radius: 5px;
+}
+QScrollBar::handle:vertical {
+    background-color: #BDBDBD;
+    border-radius: 5px;
+    min-height: 30px;
+}
+QScrollBar::handle:vertical:hover {
+    background-color: #9E9E9E;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+QScrollBar:horizontal {
+    background-color: #EEEEEE;
+    height: 10px;
+    border-radius: 5px;
+}
+QScrollBar::handle:horizontal {
+    background-color: #BDBDBD;
+    border-radius: 5px;
+    min-width: 30px;
+}
+QScrollBar::handle:horizontal:hover {
+    background-color: #9E9E9E;
+}
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+    width: 0px;
+}
+
+/* ── QTableView (replaces ttk.Treeview) ─────────────────── */
+QTableView {
+    background-color: #FFFFFF;
+    color: #212121;
+    gridline-color: #E0E0E0;
+    border: 1px solid #E0E0E0;
+    border-radius: 3px;
+    font: 12pt 'Segoe UI';
+    selection-background-color: #0077B6;
+    selection-color: #FFFFFF;
+}
+QHeaderView::section {
+    background-color: #F5F5F5;
+    color: #212121;
+    border: 1px solid #E0E0E0;
+    padding: 6px;
+    font: bold 11pt 'Segoe UI';
+}
+QHeaderView::section:hover {
+    background-color: #EEEEEE;
+}
+
+/* ── QListWidget (used in settings backup list) ──────────── */
+QListWidget {
+    background-color: #FFFFFF;
+    color: #212121;
+    border: 1px solid #E0E0E0;
+    border-radius: 3px;
+    padding: 4px;
+    font: 12pt 'Segoe UI';
+}
+QListWidget::item {
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+QListWidget::item:selected {
+    background-color: #0077B6;
+    color: #FFFFFF;
+}
+QListWidget::item:hover {
+    background-color: #EEEEEE;
+}
+
+/* ── QMessageBox ────────────────────────────────────────── */
+QMessageBox {
+    background-color: #F5F5F5;
+}
+QMessageBox QLabel {
+    color: #212121;
+}
+
+/* ── QToolTip ───────────────────────────────────────────── */
+QToolTip {
+    background-color: #FFFFFF;
+    color: #212121;
+    border: 1px solid #BDBDBD;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font: 11pt 'Segoe UI';
+}
+
+/* ── QMenu (for system tray + context menus) ─────────────── */
+QMenu {
+    background-color: #FFFFFF;
+    color: #212121;
+    border: 1px solid #E0E0E0;
+    padding: 4px;
+}
+QMenu::item {
+    padding: 6px 24px;
+    border-radius: 4px;
+}
+QMenu::item:selected {
+    background-color: #0077B6;
+    color: #FFFFFF;
+}
+QMenu::separator {
+    height: 1px;
+    background-color: #E0E0E0;
+    margin: 4px 8px;
+}
+
+/* ── QColorDialog / QFileDialog ──────────────────────────── */
+QColorDialog, QFileDialog {
+    background-color: #F5F5F5;
+}
+
+/* ── QGroupBox ─────────────────────────────────────────── */
+QGroupBox {
+    border: 1px solid #E0E0E0;
+    border-radius: 3px;
+    margin-top: 12px;
+    padding-top: 16px;
+    font: bold 12pt 'Segoe UI';
+    color: #0077B6;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 12px;
+    padding: 0 4px;
+}
